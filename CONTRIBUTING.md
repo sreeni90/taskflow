@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This starter is the base for several independent applications, so changes should stay small, tested and easy to copy into generated apps.
+Thanks for helping. TaskFlow is generated from the shared Laravel SaaS starter, so keep changes small and tested, and keep fixes to shared code easy to carry back to the starter.
 
 ## Local setup
 

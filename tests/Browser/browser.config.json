@@ -11,6 +11,12 @@
     ],
     "startPaths": [
         "/dashboard",
+        "/w/{ws}/projects",
+        "/w/{ws}/boards/1",
+        "/w/{ws}/boards/1/progress",
+        "/w/{ws}/boards/1/archived",
+        "/w/{ws}/tasks/1",
+        "/w/{ws}/projects/1/settings",
         "/profile",
         "/workspaces/create",
         "/operator"
@@ -22,9 +28,10 @@
         "\\.(png|svg|csv|zip|json|xml|txt)$",
         "^/email/verify",
         "^/reset-password",
-        "/files/\\d+$"
+        "/files/\\d+$",
+        "/revision$"
     ],
-    "maxPages": 30,
+    "maxPages": 40,
     "errorForms": [
         {
             "name": "sign in with a wrong password",
@@ -70,28 +77,87 @@
             "fields": {
                 "#field-name": "A workspace name that keeps going well past the limit so the error message has to wrap neatly inside a narrow phone screen without any sideways scrolling"
             }
+        },
+        {
+            "name": "new project with an empty name",
+            "path": "/w/{ws}/projects",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#new-project-name": ""
+            }
+        },
+        {
+            "name": "new card with an empty title",
+            "path": "/w/{ws}/boards/1",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#new-card-1": ""
+            }
+        },
+        {
+            "name": "card details with an empty title",
+            "path": "/w/{ws}/tasks/1",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-title": ""
+            }
+        },
+        {
+            "name": "new check over 200 characters",
+            "path": "/w/{ws}/tasks/1",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#new-check": "A checklist item that keeps going and going well past the two hundred character limit so that the error message has to wrap neatly inside a narrow phone screen without making the page scroll sideways at all, ever"
+            }
+        },
+        {
+            "name": "empty comment",
+            "path": "/w/{ws}/tasks/1",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-comment": ""
+            }
+        },
+        {
+            "name": "new column with an empty title",
+            "path": "/w/{ws}/projects/1/settings",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#new-column-title": ""
+            }
         }
     ],
     "keyScreens": [
         {
-            "name": "home",
-            "match": "^/$",
-            "label": "Home page"
+            "name": "projects",
+            "match": "^/w/[^/]+/projects$",
+            "label": "Project list"
         },
         {
-            "name": "sign-in",
-            "match": "^/login$",
-            "label": "Sign in"
+            "name": "board",
+            "match": "^/w/[^/]+/boards/1$",
+            "label": "Board"
         },
         {
-            "name": "sign-in-error",
-            "match": "^/login-error$",
-            "label": "Sign in with a wrong password"
+            "name": "task",
+            "match": "^/w/[^/]+/tasks/1$",
+            "label": "Task panel with checklist and discussion"
         },
         {
-            "name": "workspace-overview",
-            "match": "^/w/[^/]+$",
-            "label": "Workspace overview"
+            "name": "progress",
+            "match": "^/w/[^/]+/boards/1/progress$",
+            "label": "Progress"
+        },
+        {
+            "name": "settings",
+            "match": "^/w/[^/]+/projects/1/settings$",
+            "label": "Project settings"
         },
         {
             "name": "members",
@@ -99,19 +165,9 @@
             "label": "Members"
         },
         {
-            "name": "files",
-            "match": "^/w/[^/]+/files$",
-            "label": "Files"
-        },
-        {
-            "name": "settings",
-            "match": "^/w/[^/]+/settings$",
-            "label": "Workspace settings"
-        },
-        {
-            "name": "installation",
-            "match": "^/operator$",
-            "label": "Installation (operator)"
+            "name": "board-error",
+            "match": "^/w/[^/]+/boards/1-error$",
+            "label": "Board with an empty card title"
         }
     ]
 }

@@ -29,7 +29,7 @@ class TaskController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'assignee_id' => ['nullable', 'integer'],
             'priority' => ['nullable', Rule::in(array_keys(Task::PRIORITIES))],
-        ]);
+        ], [], ['title' => 'card title']);
         try {
             $task = $create->handle($request->user(), $board, array_filter($data, fn ($v) => $v !== null));
         } catch (ValidationException $e) {
@@ -44,10 +44,15 @@ class TaskController extends Controller
     {
         $task = $access->task((int) $task);
         $project = $task->board->project;
-        $timeline = $task->events()->with('actor:id,name')->get()
-            ->map(fn ($e) => ['at' => $e->created_at, 'actor' => $e->actor?->name, 'text' => $e->summary(), 'comment' => null, 'event' => $e->event])
-            ->concat($task->comments()->with('author:id,name')->get()->map(fn ($c) => ['at' => $c->created_at, 'actor' => $c->author?->name, 'text' => null, 'comment' => $c->body, 'event' => 'comment']))
-            ->sortBy(fn ($row) => [$row['at']->getTimestamp(), $row['comment'] === null ? 1 : 0])->values();
+        // Each comment is written together with one "commented" history line, so the
+        // nth such line carries the nth comment and the order is the order of writes.
+        $comments = $task->comments()->with('author:id,name')->orderBy('id')->get()->values();
+        $next = 0;
+        $timeline = $task->events()->with('actor:id,name')->get()->map(function ($e) use ($comments, &$next) {
+            $comment = $e->event === 'commented' ? $comments->get($next++) : null;
+
+            return ['at' => $e->created_at, 'actor' => $e->actor?->name, 'text' => $e->summary(), 'comment' => $comment?->body, 'event' => $comment ? 'comment' : $e->event];
+        });
 
         return view('taskflow.task', [
             'workspace' => $current->workspace,
@@ -78,7 +83,7 @@ class TaskController extends Controller
             'assignee_id' => ['nullable', 'integer'],
             'labels' => ['array', 'max:50'],
             'labels.*' => ['integer'],
-        ]);
+        ], [], ['body' => 'description', 'due_on' => 'due date', 'assignee_id' => 'assignee']);
 
         try {
             $update->handle($request->user(), $task, (int) $data['version'], $data);

@@ -54,3 +54,18 @@ Registration never grants a membership. Invitations are accepted once, by POST, 
 3. Put routes inside the `w/{ws}` group and load records through the workspace.
 4. Add feature tests for the happy path, a role that is refused (403) and a cross-workspace replay (404).
 5. Add new tables to the isolation test and check that `starter:backup` picks them up (it backs up every table that is not a framework table).
+
+## TaskFlow
+
+```text
+app/Actions/TaskFlow/            CreateProject, MoveTask, UpdateTask, ManageColumns, Discussion and the rest
+app/Support/TaskFlow/            ProjectAccess, Ordering, Progress, TaskHistory, StaleBoard
+app/Http/Controllers/TaskFlow/   Projects, boards, cards, columns, discussion and progress
+resources/views/taskflow/        Blade screens; resources/js/board.js adds drag and drop and optional polling
+```
+
+- **Access.** `ProjectAccess` loads boards, cards and checks through the current workspace, then requires a `project_members` row. Anything else is 404. Managers (workspace role) on the project change its setup. Archived projects refuse writes with 403.
+- **Ordering.** Every structural change (a card created, moved, archived or restored, a column changed) locks the `boards` row, raises `boards.revision` and renumbers positions in steps of ten. `MoveTask` compares the revision the page was loaded at and throws `StaleBoard` (409) before writing anything. Drag and drop and the keyboard Move menu send the same `PATCH /w/{ws}/tasks/{id}/move`.
+- **Completion.** A card is complete while it sits in `boards.done_column_id`. Moving in sets `completed_at`, moving out clears it and raises `reopen_count`. Changing the completion column updates the cards on both sides.
+- **Card edits** carry `tasks.version`; a save from an older version writes nothing.
+- **History.** `TaskHistory::record()` writes one `task_events` row in the same transaction as the change, so a refused or rolled-back change leaves no line.

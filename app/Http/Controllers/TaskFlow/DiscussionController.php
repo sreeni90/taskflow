@@ -17,7 +17,7 @@ class DiscussionController extends Controller
     {
         $task = $access->task((int) $task);
         $access->ensureWritable($task->board->project);
-        $data = $request->validateWithBag('comment', ['body' => ['required', 'string', 'max:5000']]);
+        $data = $request->validateWithBag('comment', ['body' => ['required', 'string', 'max:5000']], [], ['body' => 'comment']);
         $discussion->comment($request->user(), $task, trim($data['body']));
 
         return $this->back($current, $task->id, 'Comment added.', '#history');
@@ -27,7 +27,7 @@ class DiscussionController extends Controller
     {
         $task = $access->task((int) $task);
         $access->ensureWritable($task->board->project);
-        $data = $request->validateWithBag('check', ['label' => ['required', 'string', 'max:200']]);
+        $data = $request->validateWithBag('check', ['label' => ['required', 'string', 'max:200']], [], ['label' => 'check']);
         $discussion->addCheck($request->user(), $task, trim($data['label']));
 
         return $this->back($current, $task->id, 'Check added.', '#checklist');
