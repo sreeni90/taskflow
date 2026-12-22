@@ -55,6 +55,21 @@ class Workspace extends Model
         return $this->hasMany(Delivery::class);
     }
 
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
+    }
+
+    public function boards(): HasMany
+    {
+        return $this->hasMany(Board::class);
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
+
     public function isOwner(User $user): bool
     {
         return (int) $this->owner_user_id === (int) $user->getKey();
