@@ -2,7 +2,7 @@
 
 A self-hosted Kanban board for small teams: assign work, move cards between stages and see what got done. Board order stays the same for everyone, even when teammates move cards at the same moment.
 
-Status: **0.1.0, pre-release**. Built on the shared [Laravel SaaS Starter](https://github.com/sreeni90/laravel-saas-starter) 0.1.0 (see `STARTER_VERSION` and `.starter-origin`). Names and the support matrix are provisional until the release checks pass on real hosts.
+Status: **0.1.0, ready to tag**. Built on the shared [Laravel SaaS Starter](https://github.com/sreeni90/laravel-saas-starter) 0.1.0 (see `STARTER_VERSION` and `.starter-origin`). Names and the support matrix are provisional until the release checks pass on real hosts.
 
 ## The workflow
 

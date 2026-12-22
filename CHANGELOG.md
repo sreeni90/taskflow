@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-22)
 
 - Generated from the shared starter 0.1.0 (Laravel 13.48).
 - Projects with their own member lists: workspace membership alone does not open a board. Managers create projects with To do, Doing and Done and choose the completion column.
