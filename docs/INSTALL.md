@@ -12,6 +12,8 @@ There are two ways to install: the release ZIP with the browser installer (share
 
 ## Release ZIP with the browser installer
 
+Download `taskflow-<version>-install.zip` and its `.sha256` file from the [release page](https://github.com/sreeni90/taskflow/releases). They are attached to every published release. To build one yourself from a tag, run `scripts/build-release.sh <version>` (needs PHP, Composer, Node and npm), or use the source checkout below.
+
 1. In the control panel, select PHP 8.3 or 8.4, enable HTTPS and the extensions above. Create the database and its user. Write down the full names, including any account prefix.
 2. Check the download: `sha256sum -c <name>-install.zip.sha256` should print `OK`.
 3. Upload and extract the ZIP into a private folder, for example `/home/account/apps/myapp`. Point the subdomain's document root to its `public/` folder. Nothing outside `public/` should be reachable from the web.
