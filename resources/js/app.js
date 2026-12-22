@@ -6,3 +6,10 @@ media.addEventListener('change', () => {
         document.documentElement.classList.toggle('dark', media.matches);
     }
 });
+
+import { initBoard } from './board';
+
+const board = document.getElementById('board');
+if (board) {
+    initBoard(board);
+}

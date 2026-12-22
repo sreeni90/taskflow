@@ -6,6 +6,7 @@
     $links = [];
     if ($workspace) {
         $links[] = ['Overview', route('workspaces.show', $workspace->slug), request()->routeIs('workspaces.show')];
+        $links[] = ['Projects', route('projects.index', $workspace->slug), request()->routeIs('projects.*', 'boards.*', 'tasks.*')];
         $links[] = ['Members', route('workspaces.members', $workspace->slug), request()->routeIs('workspaces.members')];
         $links[] = ['Files', route('files.index', $workspace->slug), request()->routeIs('files.*')];
         if ($role && $role->atLeast(\App\Enums\Role::Manager)) {

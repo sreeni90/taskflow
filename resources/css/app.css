@@ -39,3 +39,11 @@
 @utility link {
     @apply font-medium text-indigo-700 underline underline-offset-2 dark:text-indigo-300;
 }
+
+/* TaskFlow board: visible drop targets while a card is dragged. */
+.is-dragging .drop-target {
+    @apply outline-2 outline-dashed outline-offset-2 outline-indigo-400;
+}
+.is-dragging .drop-target.is-over {
+    @apply bg-indigo-50 outline-indigo-700 dark:bg-indigo-950;
+}
