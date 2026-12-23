@@ -14,6 +14,7 @@
         "/w/{ws}/projects",
         "/w/{ws}/boards/1",
         "/w/{ws}/boards/1/progress",
+        "/w/{ws}/boards/1/time",
         "/w/{ws}/boards/1/archived",
         "/w/{ws}/tasks/1",
         "/w/{ws}/projects/1/settings",
@@ -131,6 +132,15 @@
             "fields": {
                 "#new-column-title": ""
             }
+        },
+        {
+            "name": "repeat every 0",
+            "path": "/w/{ws}/tasks/1",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-every": "0"
+            }
         }
     ],
     "keyScreens": [
@@ -153,6 +163,11 @@
             "name": "progress",
             "match": "^/w/[^/]+/boards/1/progress$",
             "label": "Progress"
+        },
+        {
+            "name": "time",
+            "match": "^/w/[^/]+/boards/1/time$",
+            "label": "Project time"
         },
         {
             "name": "settings",

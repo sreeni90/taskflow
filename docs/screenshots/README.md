@@ -8,7 +8,8 @@ To take them again, run the `Browser pass` workflow from the Actions tab and dow
 | --- | --- | --- |
 | Project list | <img src="projects-360.png" alt="Project list at 360 px" width="180"> | <img src="projects-1280.png" alt="Project list at 1280 px" width="420"> |
 | Board | <img src="board-360.png" alt="Board at 360 px" width="180"> | <img src="board-1280.png" alt="Board at 1280 px" width="420"> |
-| Task panel with checklist and discussion | <img src="task-360.png" alt="Task panel at 360 px" width="180"> | <img src="task-1280.png" alt="Task panel at 1280 px" width="420"> |
+| Task panel with repeat, files, time, checklist and discussion | <img src="task-360.png" alt="Task panel at 360 px" width="180"> | <img src="task-1280.png" alt="Task panel at 1280 px" width="420"> |
+| Project time | <img src="time-360.png" alt="Project time at 360 px" width="180"> | <img src="time-1280.png" alt="Project time at 1280 px" width="420"> |
 | Progress | <img src="progress-360.png" alt="Progress at 360 px" width="180"> | <img src="progress-1280.png" alt="Progress at 1280 px" width="420"> |
 | Project settings | <img src="settings-360.png" alt="Project settings at 360 px" width="180"> | <img src="settings-1280.png" alt="Project settings at 1280 px" width="420"> |
 | Members | <img src="members-360.png" alt="Members at 360 px" width="180"> | <img src="members-1280.png" alt="Members at 1280 px" width="420"> |

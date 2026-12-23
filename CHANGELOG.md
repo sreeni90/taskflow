@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Repeating cards: daily, weekly, monthly or yearly, every 1 to 99 periods, with an optional last date. Completing the card creates the next one in the first open column (same details, unticked checklist) and moves the repeat to it, inside the same board lock as the move, so it needs no cron and never makes two copies. Due dates step from the original date without month-end drift and skip dates already past. Also applies when cards are completed by removing a column or by choosing a new completion column.
+- Files on cards: up to 20 per card through the starter's private storage and checks, reachable only through the card by people on the project, and left off the workspace Files page and its download route. The form shows the real upload limit (the lower of the app setting and PHP's `upload_max_filesize` and `post_max_size`), and an upload over the PHP limit shows a plain "file too large" page.
+- Time tracking: start and stop timers (one running timer per person, capped at 24 hours) or log time by hand; card and board totals; a project Time page with week navigation, totals by person and card, running timers and a CSV export with formula-safe cells. Leaving a project or a workspace stops a running timer.
+- The demo command adds a weekly repeating card, a file and logged time. The browser pass covers the Time page and the repeat form's errors.
+- Updated Laravel to 13.49.
+
 ## 0.1.0 (2026-12-22)
 
 - Generated from the shared starter 0.1.0 (Laravel 13.48).

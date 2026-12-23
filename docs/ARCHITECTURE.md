@@ -58,9 +58,9 @@ Registration never grants a membership. Invitations are accepted once, by POST, 
 ## TaskFlow
 
 ```text
-app/Actions/TaskFlow/            CreateProject, MoveTask, UpdateTask, ManageColumns, Discussion and the rest
+app/Actions/TaskFlow/            CreateProject, MoveTask, UpdateTask, ManageColumns, Discussion, RepeatTask, TaskFiles, TrackTime and the rest
 app/Support/TaskFlow/            ProjectAccess, Ordering, Progress, TaskHistory, StaleBoard
-app/Http/Controllers/TaskFlow/   Projects, boards, cards, columns, discussion and progress
+app/Http/Controllers/TaskFlow/   Projects, boards, cards, columns, discussion, progress, repeats, card files and time
 resources/views/taskflow/        Blade screens; resources/js/board.js adds drag and drop and optional polling
 ```
 
@@ -69,3 +69,6 @@ resources/views/taskflow/        Blade screens; resources/js/board.js adds drag 
 - **Completion.** A card is complete while it sits in `boards.done_column_id`. Moving in sets `completed_at`, moving out clears it and raises `reopen_count`. Changing the completion column updates the cards on both sides.
 - **Card edits** carry `tasks.version`; a save from an older version writes nothing.
 - **History.** `TaskHistory::record()` writes one `task_events` row in the same transaction as the change, so a refused or rolled-back change leaves no line.
+- **Repeats (0.2.0).** A `task_repeats` row sits on exactly one card, the open occurrence. Every path that completes a card (`MoveTask`, column removal, a new completion column, restore into the completion column) calls `RepeatTask::afterCompleted()` while it holds the board lock; it creates the next card (`tasks.repeated_from_id` points back) and moves the rule to it. No scheduler is involved.
+- **Card files (0.2.0).** `TaskFiles` stores uploads with the starter's `StoreAttachment` and links them in `task_files`. `Attachment::workspaceOnly()` keeps linked files off the workspace Files page and its routes; card files are served only by `TaskFileController` after `ProjectAccess`.
+- **Time (0.2.0).** `time_entries` holds finished entries (`minutes`) and running timers (`started_at`, no minutes). `TrackTime` locks the person's `users` row to keep one running timer per person. Leaving a project (`ChangeProjectMembers`) or a workspace (`RevokeMembership`) stops it.
