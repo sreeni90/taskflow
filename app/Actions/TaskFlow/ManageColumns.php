@@ -110,10 +110,14 @@ class ManageColumns
                 Ordering::renumber($ordered, $target->getKey());
                 $completes = $board->isDoneColumn($target);
                 foreach ($active as $task) {
+                    $newlyComplete = $completes && $task->completed_at === null;
                     $task->forceFill(['completed_at' => $completes ? ($task->completed_at ?? now()) : null])->save();
                     TaskHistory::record($task, $actor, 'relocated', ['from' => $column->title, 'to' => $target->title]);
                     if ($completes) {
                         TaskHistory::record($task, $actor, 'completed');
+                    }
+                    if ($newlyComplete) {
+                        app(RepeatTask::class)->afterCompleted($actor, $board, $task, $column->getKey());
                     }
                 }
             }

@@ -43,6 +43,7 @@ class ArchiveTask
             $column = $board->columns()->whereKey($task->column_id)->first() ?? $board->columns()->firstOrFail();
             $last = (int) $column->tasks()->whereNull('archived_at')->max('position');
             $complete = $board->isDoneColumn($column);
+            $newlyComplete = $complete && $task->completed_at === null;
             $task->forceFill([
                 'archived_at' => null,
                 'column_id' => $column->getKey(),
@@ -50,6 +51,9 @@ class ArchiveTask
                 'completed_at' => $complete ? ($task->completed_at ?? now()) : null,
             ])->save();
             TaskHistory::record($task, $actor, 'restored', ['to' => $column->title]);
+            if ($newlyComplete) {
+                app(RepeatTask::class)->afterCompleted($actor, $board, $task);
+            }
             $this->bump($board);
         });
     }

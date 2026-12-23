@@ -44,9 +44,9 @@ class BoardController extends Controller
     {
         $board->refresh();
         $project = $board->project;
-        $columns = $board->columns()->with(['activeTasks' => fn ($q) => $q->with(['assignee:id,name', 'labels'])->withCount([
-            'checklist', 'checklist as checked_count' => fn ($c) => $c->whereNotNull('checked_at'),
-        ])])->get();
+        $columns = $board->columns()->with(['activeTasks' => fn ($q) => $q->with(['assignee:id,name', 'labels', 'repeat'])->withCount([
+            'checklist', 'checklist as checked_count' => fn ($c) => $c->whereNotNull('checked_at'), 'files',
+        ])->withSum('timeEntries as minutes_logged', 'minutes')])->get();
 
         return array_merge([
             'workspace' => $current->workspace,

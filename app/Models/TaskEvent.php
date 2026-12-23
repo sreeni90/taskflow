@@ -48,6 +48,13 @@ class TaskEvent extends Model
             'archived' => 'archived the card',
             'restored' => 'restored the card to '.($d['to'] ?? 'the board'),
             'relocated' => 'moved the card from '.($d['from'] ?? '?').' to '.($d['to'] ?? '?').' while removing a column',
+            'repeat_set' => 'set the repeat: '.($d['rule'] ?? ''),
+            'repeat_removed' => 'stopped the card repeating',
+            'repeat_next' => 'created the next occurrence, due '.($d['to'] ?? '?'),
+            'repeat_ended' => 'completed the last occurrence; the repeat has ended',
+            'repeated' => 'created the card from the repeat rule in '.($d['to'] ?? 'a column'),
+            'file_added' => 'added the file “'.($d['file'] ?? '').'”',
+            'file_removed' => 'removed the file “'.($d['file'] ?? '').'”',
             default => str_replace('_', ' ', $this->event),
         };
     }

@@ -69,9 +69,10 @@ class UpdateProject
 
         $now = now();
         Task::query()->where('board_id', $board->getKey())->whereNull('archived_at')->where('column_id', $columnId)->whereNull('completed_at')
-            ->get()->each(function (Task $task) use ($actor, $now) {
+            ->get()->each(function (Task $task) use ($actor, $now, $board) {
                 $task->forceFill(['completed_at' => $now])->save();
                 TaskHistory::record($task, $actor, 'completed');
+                app(RepeatTask::class)->afterCompleted($actor, $board, $task);
             });
 
         if ($old) {

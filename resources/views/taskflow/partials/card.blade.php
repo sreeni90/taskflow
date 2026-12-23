@@ -27,6 +27,9 @@
         @if ($task->priority !== 'normal')<li class="rounded px-2 py-0.5 {{ in_array($task->priority, ['high', 'urgent']) ? 'bg-red-100 text-red-900 dark:bg-red-900 dark:text-red-100' : 'bg-zinc-100 dark:bg-zinc-700' }}">{{ \App\Models\Task::PRIORITIES[$task->priority] }} priority</li>@endif
         @if ($task->due_on)<li class="rounded px-2 py-0.5 {{ $overdue ? 'bg-red-100 font-semibold text-red-900 dark:bg-red-900 dark:text-red-100' : 'bg-zinc-100 dark:bg-zinc-700' }}">{{ $overdue ? 'Overdue, was due' : 'Due' }} {{ $task->due_on->format('j M Y') }}</li>@endif
         @if ($task->checklist_count)<li class="rounded bg-zinc-100 px-2 py-0.5 dark:bg-zinc-700">{{ $task->checked_count }} of {{ $task->checklist_count }} checks</li>@endif
+        @if ($task->repeat)<li class="rounded bg-zinc-100 px-2 py-0.5 dark:bg-zinc-700" data-repeats><span aria-hidden="true">↻</span> {{ $task->repeat->short() }}</li>@endif
+        @if ($task->files_count)<li class="rounded bg-zinc-100 px-2 py-0.5 dark:bg-zinc-700">{{ $task->files_count }} {{ str('file')->plural($task->files_count) }}</li>@endif
+        @if ((int) $task->minutes_logged > 0)<li class="rounded bg-zinc-100 px-2 py-0.5 dark:bg-zinc-700">{{ \App\Models\TimeEntry::format((int) $task->minutes_logged) }} logged</li>@endif
         @if ($task->reopen_count > 0 && ! $task->completed_at)<li class="rounded bg-amber-100 px-2 py-0.5 text-amber-950 dark:bg-amber-900 dark:text-amber-100" data-reopened>Reopened</li>@endif
         @foreach ($task->labels as $label)<li class="rounded border border-zinc-300 px-2 py-0.5 break-words dark:border-zinc-600">{{ $label->name }}</li>@endforeach
     </ul>

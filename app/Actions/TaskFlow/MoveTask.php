@@ -23,6 +23,8 @@ class MoveTask
 {
     use LocksBoard;
 
+    public function __construct(private RepeatTask $repeats) {}
+
     public function handle(User $actor, Task $task, int $columnId, ?int $beforeId, int $expectedRevision): Task
     {
         return DB::transaction(function () use ($actor, $task, $columnId, $beforeId, $expectedRevision) {
@@ -72,6 +74,9 @@ class MoveTask
             TaskHistory::record($task, $actor, $source->is($target) ? 'reordered' : 'moved', ['from' => $source->title, 'to' => $target->title]);
             if ($nowComplete !== $wasComplete) {
                 TaskHistory::record($task, $actor, $nowComplete ? 'completed' : 'reopened');
+            }
+            if ($nowComplete && ! $wasComplete) {
+                $this->repeats->afterCompleted($actor, $board, $task);
             }
             $this->bump($board);
 

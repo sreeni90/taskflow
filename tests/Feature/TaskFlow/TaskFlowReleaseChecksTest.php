@@ -3,10 +3,14 @@
 namespace Tests\Feature\TaskFlow;
 
 use App\Actions\TaskFlow\Discussion;
+use App\Actions\TaskFlow\RepeatTask;
+use App\Actions\TaskFlow\TaskFiles;
+use App\Actions\TaskFlow\TrackTime;
 use App\Models\Label;
 use App\Models\Task;
 use App\Support\Backup;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -90,10 +94,14 @@ class TaskFlowReleaseChecksTest extends TestCase
         $owner = $project->workspace->owner;
         $discussion->setCheck($owner, $discussion->addCheck($owner, $task, 'Sketch'), true);
         $discussion->comment($owner, $task, 'Looks good');
+        // 0.2.0 data: a repeat rule, a card file and logged time.
+        app(RepeatTask::class)->set($owner, $task, ['frequency' => 'weekly', 'every' => 1]);
+        app(TaskFiles::class)->add($owner, $task, UploadedFile::fake()->createWithContent('brief.txt', "Keep it round\n"));
+        app(TrackTime::class)->log($owner, $task, now()->format('Y-m-d'), 75, 'Sketching');
 
         $zip = $this->privateRoot.'/taskflow-backup.zip';
         $result = Backup::create($zip, 'backup-pass-123');
-        foreach (['projects', 'project_members', 'boards', 'board_columns', 'tasks', 'labels', 'task_labels', 'checklist_items', 'task_comments', 'task_events'] as $table) {
+        foreach (['projects', 'project_members', 'boards', 'board_columns', 'tasks', 'labels', 'task_labels', 'checklist_items', 'task_comments', 'task_events', 'task_repeats', 'task_files', 'attachments', 'time_entries'] as $table) {
             $this->assertGreaterThan(0, $result['manifest']['tables'][$table] ?? 0, "$table is in the backup");
         }
 
@@ -102,7 +110,8 @@ class TaskFlowReleaseChecksTest extends TestCase
             $this->assertSame($result['manifest']['tables'], $restored['counts']);
 
             config(['database.default' => 'restore_target']);
-            $this->actingAs($owner)->get(route('tasks.show', [$project->workspace->slug, $task->id]))->assertOk()->assertSee('Looks good')->assertSee('Sketch');
+            $this->actingAs($owner)->get(route('tasks.show', [$project->workspace->slug, $task->id]))->assertOk()->assertSee('Looks good')->assertSee('Sketch')
+                ->assertSee('Repeats every week.')->assertSee('brief.txt')->assertSee('1h 15m');
             $this->assertSame($this->col($project, 'Done')->id, Task::query()->first()->board->done_column_id);
         } finally {
             config(['database.default' => $default]);

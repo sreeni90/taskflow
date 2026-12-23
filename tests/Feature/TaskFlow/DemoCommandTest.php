@@ -36,6 +36,10 @@ class DemoCommandTest extends TestCase
         app(MoveTask::class)->handle($designer, $logo->fresh(), $board->columns()->where('title', 'Doing')->value('id'), null, $board->fresh()->revision);
 
         $page = $this->get(route('boards.show', ['acme', $board->id]))->assertOk()->assertSee('Design the logo')->assertSee('2 of 3 checks');
-        $this->assertSame(['open' => 3, 'overdue' => 1, 'completed' => 1, 'reopened' => 1], $page->viewData('progress'));
+        $this->assertSame(['open' => 4, 'overdue' => 1, 'completed' => 1, 'reopened' => 1], $page->viewData('progress'));
+
+        // 0.2.0 demo content: a weekly card, a file and logged time.
+        $page->assertSee('Weekly')->assertSee('2h 15m logged')->assertSee('1 file');
+        $this->assertNotNull(Task::query()->where('title', 'Check the weekly backup')->firstOrFail()->repeat);
     }
 }

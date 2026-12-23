@@ -19,7 +19,7 @@ class AttachmentController extends Controller
 
         return view('files.index', [
             'workspace' => $current->workspace,
-            'attachments' => $current->workspace->attachments()->with('uploader')->latest('id')->paginate(25),
+            'attachments' => $current->workspace->attachments()->workspaceOnly()->with('uploader')->latest('id')->paginate(25),
             'maxKilobytes' => (int) config('starter.uploads.max_kilobytes'),
             'extensions' => array_keys(config('starter.uploads.allowed')),
         ]);
@@ -40,7 +40,8 @@ class AttachmentController extends Controller
     /** Files are only served through their parent record, after a policy check. */
     public function download(CurrentWorkspace $current, string $attachment): StreamedResponse
     {
-        $record = $current->workspace->attachments()->whereKey($attachment)->firstOrFail();
+        // Card files are left out: they open only through their card, for people on its project.
+        $record = $current->workspace->attachments()->workspaceOnly()->whereKey($attachment)->firstOrFail();
         $this->authorize('view', $record);
 
         abort_unless(Storage::disk('local')->exists($record->disk_path), 404);
@@ -55,7 +56,7 @@ class AttachmentController extends Controller
 
     public function destroy(Request $request, CurrentWorkspace $current, string $attachment): RedirectResponse
     {
-        $record = $current->workspace->attachments()->whereKey($attachment)->firstOrFail();
+        $record = $current->workspace->attachments()->workspaceOnly()->whereKey($attachment)->firstOrFail();
         $this->authorize('delete', $record);
 
         $path = $record->disk_path;

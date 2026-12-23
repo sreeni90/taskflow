@@ -6,16 +6,21 @@ use App\Actions\TaskFlow\CreateProject;
 use App\Actions\TaskFlow\CreateTask;
 use App\Actions\TaskFlow\Discussion;
 use App\Actions\TaskFlow\ManageLabels;
+use App\Actions\TaskFlow\RepeatTask;
+use App\Actions\TaskFlow\TaskFiles;
+use App\Actions\TaskFlow\TrackTime;
 use App\Actions\TaskFlow\UpdateTask;
 use App\Models\Membership;
 use App\Models\Workspace;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Http\UploadedFile;
 
 /**
  * Adds the handbook's demo project to a workspace: a site launch with To do,
  * Doing and Done, a few cards with labels, checks and a due date, and every
- * active workspace member on the project. All data is synthetic.
+ * active workspace member on the project, a weekly repeating card, a file
+ * and some logged time. All data is synthetic.
  */
 class DemoCommand extends Command
 {
@@ -67,6 +72,26 @@ class DemoCommand extends Command
         ]);
         $tasks->handle($owner, $board, ['column_id' => $todo->id, 'title' => 'Check every page on a phone, a tablet and a wide screen before the announcement goes out', 'priority' => 'low']);
         $tasks->handle($owner, $board, ['column_id' => $done->id, 'title' => 'Register the domain']);
+
+        $backup = $tasks->handle($owner, $board, ['column_id' => $todo->id, 'title' => 'Check the weekly backup']);
+        $update->handle($owner, $backup, $backup->version, [
+            'title' => 'Check the weekly backup', 'priority' => 'normal',
+            'due_on' => CarbonImmutable::now($timezone)->next(CarbonImmutable::FRIDAY)->format('Y-m-d'),
+        ]);
+        app(RepeatTask::class)->set($owner, $backup->fresh(), ['frequency' => 'weekly', 'every' => 1]);
+
+        $time = app(TrackTime::class);
+        $today = CarbonImmutable::now($timezone);
+        $time->log($owner->newQuery()->findOrFail($designer), $logo, $today->subDay()->format('Y-m-d'), 90, 'Three sketch directions');
+        $time->log($owner, $logo, $today->format('Y-m-d'), 45, 'Colour review');
+
+        $brief = tempnam(sys_get_temp_dir(), 'demo-');
+        file_put_contents($brief, "Logo brief (demo)\n\nRounded letters, two colours, works at 16 px.\n");
+        try {
+            app(TaskFiles::class)->add($owner, $logo->fresh(), new UploadedFile($brief, 'logo-brief.txt', 'text/plain', null, true));
+        } finally {
+            @unlink($brief);
+        }
 
         $this->info('Added the "Site launch" project with '.$board->tasks()->count().' cards.');
 

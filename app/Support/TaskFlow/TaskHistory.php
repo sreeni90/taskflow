@@ -12,7 +12,7 @@ use App\Models\User;
  */
 class TaskHistory
 {
-    private const ALLOWED = ['from', 'to', 'fields', 'label'];
+    private const ALLOWED = ['from', 'to', 'fields', 'label', 'rule', 'file'];
 
     public static function record(Task $task, ?User $actor, string $event, array $details = []): TaskEvent
     {

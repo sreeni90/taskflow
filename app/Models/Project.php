@@ -43,6 +43,11 @@ class Project extends Model
         return $this->hasOne(Board::class)->oldestOfMany();
     }
 
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
+    }
+
     public function labels(): HasMany
     {
         return $this->hasMany(Label::class)->orderBy('name');

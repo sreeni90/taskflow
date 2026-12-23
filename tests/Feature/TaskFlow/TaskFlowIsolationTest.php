@@ -2,12 +2,16 @@
 
 namespace Tests\Feature\TaskFlow;
 
+use App\Actions\TaskFlow\RepeatTask;
+use App\Actions\TaskFlow\TaskFiles;
+use App\Actions\TaskFlow\TrackTime;
 use App\Enums\Role;
 use App\Models\ActivityLog;
 use App\Models\ChecklistItem;
 use App\Models\TaskEvent;
 use App\Models\Workspace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\Concerns\BuildsProjects;
 use Tests\TestCase;
 
@@ -24,6 +28,10 @@ class TaskFlowIsolationTest extends TestCase
         $task = $this->card($theirs, 'Their card');
         $this->actingAs($theirs->workspace->owner)->post(route('tasks.checks.store', [$theirs->workspace->slug, $task->id]), ['label' => 'Check']);
         $check = ChecklistItem::query()->firstOrFail();
+        $owner = $theirs->workspace->owner;
+        app(RepeatTask::class)->set($owner, $task, ['frequency' => 'weekly', 'every' => 1]);
+        $file = app(TaskFiles::class)->add($owner, $task, UploadedFile::fake()->createWithContent('theirs.txt', "their notes\n"));
+        $entry = app(TrackTime::class)->log($owner, $task, now()->format('Y-m-d'), 30, null);
         $board = $this->boardOf($theirs);
         $column = $this->col($theirs, 'Doing');
         $me = $mine->workspace->owner;
@@ -37,6 +45,9 @@ class TaskFlowIsolationTest extends TestCase
             'members' => $theirs->members()->count(),
             'check' => $check->fresh()->checked_at,
             'name' => $theirs->fresh()->name,
+            'repeat' => $task->repeat()->first()?->only(['frequency', 'every', 'ends_on']),
+            'files' => $task->files()->pluck('id')->all(),
+            'time' => $task->timeEntries()->get(['id', 'minutes', 'started_at'])->toArray(),
         ];
 
         $this->actingAs($me);
@@ -57,6 +68,17 @@ class TaskFlowIsolationTest extends TestCase
             $this->delete(route('boards.columns.destroy', [$ws, $board->id, $column->id]))->assertNotFound();
             $this->put(route('projects.update', [$ws, $theirs->id]), ['name' => 'Hacked'])->assertNotFound();
             $this->post(route('projects.members.store', [$ws, $theirs->id]), ['user_id' => $me->id])->assertNotFound();
+            $this->put(route('tasks.repeat.update', [$ws, $task->id]), ['frequency' => 'none'])->assertNotFound();
+            $this->post(route('tasks.files.store', [$ws, $task->id]), ['file' => UploadedFile::fake()->createWithContent('x.txt', "hacked notes\n")])->assertNotFound();
+            $this->get(route('tasks.files.download', [$ws, $task->id, $file->id]))->assertNotFound();
+            $this->delete(route('tasks.files.destroy', [$ws, $task->id, $file->id]))->assertNotFound();
+            $this->get(route('files.download', [$ws, $file->attachment_id]))->assertNotFound();
+            $this->post(route('tasks.timer.start', [$ws, $task->id]))->assertNotFound();
+            $this->delete(route('tasks.timer.stop', [$ws, $task->id]))->assertNotFound();
+            $this->post(route('tasks.time.store', [$ws, $task->id]), ['spent_on' => now()->format('Y-m-d'), 'hours' => 1])->assertNotFound();
+            $this->delete(route('time.destroy', [$ws, $entry->id]))->assertNotFound();
+            $this->get(route('boards.time', [$ws, $board->id]))->assertNotFound();
+            $this->get(route('boards.time.export', [$ws, $board->id]))->assertNotFound();
         }
 
         // My own card cannot be moved onto their board.
@@ -73,6 +95,9 @@ class TaskFlowIsolationTest extends TestCase
             'members' => $theirs->members()->count(),
             'check' => $check->fresh()->checked_at,
             'name' => $theirs->fresh()->name,
+            'repeat' => $task->repeat()->first()?->only(['frequency', 'every', 'ends_on']),
+            'files' => $task->files()->pluck('id')->all(),
+            'time' => $task->timeEntries()->get(['id', 'minutes', 'started_at'])->toArray(),
         ]);
     }
 

@@ -64,6 +64,9 @@ class ChangeProjectMembers
                     TaskHistory::record($task, $actor, 'assigned');
                 });
 
+            // A timer left running on a project the person can no longer open is stopped now.
+            app(TrackTime::class)->stopAllOnProject($userId, (int) $project->getKey());
+
             ActivityLogger::record($project->workspace, $actor, 'project.member_removed', $project, ['name' => User::query()->whereKey($userId)->value('name')]);
         });
     }

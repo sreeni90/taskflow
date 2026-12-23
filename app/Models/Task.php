@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * A card. An active task belongs to exactly one column; it is complete while
@@ -64,6 +65,27 @@ class Task extends Model
     public function events(): HasMany
     {
         return $this->hasMany(TaskEvent::class)->orderBy('id');
+    }
+
+    public function repeat(): HasOne
+    {
+        return $this->hasOne(TaskRepeat::class);
+    }
+
+    /** The earlier occurrence this card was created from by a repeat rule. */
+    public function repeatedFrom(): BelongsTo
+    {
+        return $this->belongsTo(Task::class, 'repeated_from_id');
+    }
+
+    public function files(): HasMany
+    {
+        return $this->hasMany(TaskFile::class)->orderBy('id');
+    }
+
+    public function timeEntries(): HasMany
+    {
+        return $this->hasMany(TimeEntry::class);
     }
 
     public function scopeActive(Builder $query): Builder

@@ -19,6 +19,7 @@
     </dl>
 
     <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid content-start gap-6">
         <section class="card" aria-labelledby="details-heading">
             <h2 id="details-heading" class="mb-4 text-lg font-semibold">Details</h2>
             <form method="POST" action="{{ route('tasks.update', [$workspace->slug, $task->id]) }}">
@@ -64,7 +65,13 @@
             </form>
         </section>
 
+        @include('taskflow.partials.repeat')
+        @include('taskflow.partials.files')
+        </div>
+
         <div class="grid content-start gap-6">
+            @include('taskflow.partials.time')
+
             <section class="card" id="checklist" aria-labelledby="checklist-heading">
                 <h2 id="checklist-heading" class="mb-4 text-lg font-semibold">Checklist</h2>
                 @if ($checklist->isEmpty())

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Workspaces;
 
+use App\Actions\TaskFlow\TrackTime;
 use App\Models\Membership;
 use App\Models\User;
 use App\Models\Workspace;
@@ -26,6 +27,9 @@ class RevokeMembership
             User::query()->whereKey($membership->user_id)
                 ->where('current_workspace_id', $workspace->getKey())
                 ->update(['current_workspace_id' => null]);
+
+            // TaskFlow: a timer cannot keep running for someone who can no longer open the card.
+            app(TrackTime::class)->stopAllInWorkspace((int) $membership->user_id, (int) $workspace->getKey());
 
             ActivityLogger::record($workspace, $actor, 'member.revoked', $membership);
 

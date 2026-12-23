@@ -8,9 +8,12 @@ use App\Actions\TaskFlow\MoveTask;
 use App\Actions\TaskFlow\UpdateTask;
 use App\Http\Controllers\Controller;
 use App\Models\Task;
+use App\Models\TimeEntry;
 use App\Support\CurrentWorkspace;
 use App\Support\TaskFlow\ProjectAccess;
 use App\Support\TaskFlow\StaleBoard;
+use App\Support\TaskFlow\UploadLimit;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -67,6 +70,17 @@ class TaskController extends Controller
             'timeline' => $timeline,
             'timezone' => $request->user()->timezone ?: $project->timezone,
             'writable' => ! $project->isArchived(),
+            'canManage' => $access->canManage($project),
+            'repeat' => $task->repeat,
+            'repeatedFrom' => $task->repeatedFrom()->first(['id', 'title', 'due_on']),
+            'files' => $task->files()->with(['attachment', 'adder:id,name'])->get(),
+            'uploadLimit' => UploadLimit::label(),
+            'extensions' => array_keys(config('starter.uploads.allowed')),
+            'timeEntries' => $task->timeEntries()->finished()->with('user:id,name')->orderByDesc('spent_on')->orderByDesc('id')->limit(50)->get(),
+            'timeTotal' => (int) $task->timeEntries()->finished()->sum('minutes'),
+            'myTimer' => $task->timeEntries()->running()->where('user_id', $request->user()->id)->first(),
+            'otherTimer' => TimeEntry::query()->running()->where('user_id', $request->user()->id)->where('workspace_id', $task->workspace_id)->where('task_id', '!=', $task->id)->with('task:id,title')->first(),
+            'today' => CarbonImmutable::now($project->timezone)->format('Y-m-d'),
         ]);
     }
 

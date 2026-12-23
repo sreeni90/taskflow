@@ -40,7 +40,7 @@ class WorkspaceController extends Controller
             'workspace' => $workspace,
             'role' => $current->role,
             'memberCount' => $workspace->memberships()->active()->count(),
-            'fileCount' => $workspace->attachments()->count(),
+            'fileCount' => $workspace->attachments()->workspaceOnly()->count(),
             'pendingDeliveries' => $workspace->deliveries()->whereIn('state', [Delivery::PENDING, Delivery::FAILED])->count(),
             'schedulerRunning' => Scheduler::isRunning(),
         ]);
